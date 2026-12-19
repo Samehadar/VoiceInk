@@ -16,7 +16,7 @@ class Recorder: NSObject, ObservableObject {
     private let playbackController = PlaybackController.shared
     /// Dedicated serial queue for hardware setup.
     let audioSetupQueue = DispatchQueue(label: "com.prakashjoshipax.voiceink.audioSetup", qos: .userInitiated)
-    private let recordingAudioActionDelayNanoseconds: UInt64 = 220_000_000
+    private let recordingAudioActionDelayNanoseconds: UInt64 = 250_000_000
     private var audioMuteTask: Task<Void, Never>?
     private var mediaPauseTask: Task<Void, Never>?
     private var audioRestorationTask: Task<Void, Never>?
