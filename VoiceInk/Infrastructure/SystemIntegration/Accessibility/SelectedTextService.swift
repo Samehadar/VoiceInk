@@ -71,6 +71,7 @@ protocol SelectionPasteboard: AnyObject {
     var changeCount: Int { get }
     func capture() -> ClipboardSnapshot?
     func readText() -> String?
+    func readContextText() -> String?
     func markTransient(ifUnchangedSince changeCount: Int) -> ClipboardWriteResult
     func restore(_ snapshot: ClipboardSnapshot, ifUnchangedSince changeCount: Int) -> ClipboardWriteResult
 }
@@ -100,7 +101,7 @@ final class SelectedTextCapture {
         // Keep excluding it until the clipboard changes independently.
         if let count = unrestoredCopyChangeCount, pasteboard.changeCount == count { return nil }
         unrestoredCopyChangeCount = nil
-        return Self.normalized(pasteboard.readText())
+        return Self.normalized(pasteboard.readContextText())
     }
 
     func fetchSelectedText() async -> String? {
@@ -325,6 +326,13 @@ final class SystemSelectionPasteboard: SelectionPasteboard {
     var changeCount: Int { pasteboard.changeCount }
     func capture() -> ClipboardSnapshot? { ClipboardSnapshot.capture(pasteboard) }
     func readText() -> String? { pasteboard.string(forType: .string) }
+    func readContextText() -> String? {
+        let count = pasteboard.changeCount
+        guard let types = pasteboard.types,
+            !types.contains(.init("org.nspasteboard.ConcealedType")) else { return nil }
+        let text = pasteboard.string(forType: .string)
+        return count == pasteboard.changeCount ? text : nil
+    }
     func markTransient(ifUnchangedSince count: Int) -> ClipboardWriteResult {
         guard pasteboard.changeCount == count else { return .changed }
         // The target app owns the initial Copy write. These advisory markers can

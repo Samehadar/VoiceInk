@@ -67,6 +67,7 @@ struct CustomTranscriptionModelEditorPanel: View {
                             CustomModelTextField(
                                 label: "API Key", placeholder: String(localized: "Paste API key"), text: $apiKey,
                                 isSecure: true)
+                                .id(editingModel?.id)
                             CustomModelTextField(
                                 label: "Model Name", placeholder: "gpt-4o-mini-transcribe", text: $modelName)
                             CustomModelToggleRow(title: "Multilingual Model", isOn: $isMultilingual)
@@ -274,6 +275,7 @@ struct CustomEnhancementModelEditorPanel: View {
                             CustomModelTextField(
                                 label: "API Key", placeholder: String(localized: "Paste API key"), text: $apiKey,
                                 isSecure: true)
+                                .id(editingProvider?.id)
                             CustomModelTextField(label: "Model Name", placeholder: "gpt-5.5", text: $modelName)
                             ConnectionTestRow(
                                 state: connectionTest, isDisabled: !canTestConnection, action: runConnectionTest)
@@ -435,6 +437,7 @@ private struct CustomModelTextField: View {
     let placeholder: String
     @Binding var text: String
     var isSecure = false
+    @State private var revealed = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -445,7 +448,7 @@ private struct CustomModelTextField: View {
                 .frame(width: CustomModelEditorMetrics.labelWidth, alignment: .leading)
 
             Group {
-                if isSecure {
+                if isSecure && !revealed {
                     SecureField(placeholder, text: $text)
                 } else {
                     TextField("", text: $text, prompt: Text(verbatim: placeholder))
@@ -454,6 +457,38 @@ private struct CustomModelTextField: View {
             .appTextField()
             .font(.callout)
             .frame(maxWidth: CustomModelEditorMetrics.fieldMaxWidth, alignment: .trailing)
+
+            if isSecure {
+                Button {
+                    revealed.toggle()
+                } label: {
+                    Image(systemName: revealed ? "eye.slash" : "eye")
+                }
+                .buttonStyle(.borderless)
+                .help(revealed ? String(localized: "Hide API key") : String(localized: "Show API key"))
+                .onDisappear { revealed = false }
+
+                Button {
+                    let item = NSPasteboardItem()
+                    guard item.setData(Data(), forType: .init("org.nspasteboard.ConcealedType")),
+                        item.setData(Data(), forType: .init("org.nspasteboard.TransientType")),
+                        item.setString(text, forType: .string)
+                    else { return }
+                    let board = NSPasteboard.general
+                    board.prepareForNewContents(with: .currentHostOnly)
+                    guard board.writeObjects([item]) else { return }
+                    let generation = board.changeCount
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .seconds(30))
+                        if board.changeCount == generation { board.clearContents() }
+                    }
+                } label: {
+                    Image(systemName: "doc.on.doc")
+                }
+                .buttonStyle(.borderless)
+                .disabled(text.isEmpty)
+                .help("Copy API key")
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
