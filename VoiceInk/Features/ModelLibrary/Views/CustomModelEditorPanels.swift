@@ -497,13 +497,13 @@ private struct CustomModelTextField: View {
 private enum ConnectionTestState: Equatable {
     case idle
     case testing
-    case success
+    case success(latencyMs: Int)
     case failure(message: String)
 
     init(result: ConnectionTestResult) {
         switch result {
-        case .success:
-            self = .success
+        case .success(let latencyMs):
+            self = .success(latencyMs: latencyMs)
         case .failure(let message):
             self = .failure(message: message)
         }
@@ -554,11 +554,15 @@ private struct ConnectionTestRow: View {
             }
             .font(.callout)
             .foregroundStyle(AppTheme.Text.secondary)
-        case .success:
-            Label("Test successful", systemImage: "checkmark.circle")
-                .font(.callout)
-                .foregroundStyle(AppTheme.Status.positive)
-                .lineLimit(1)
+        case .success(let latencyMs):
+            HStack(spacing: 6) {
+                Label("Test successful", systemImage: "checkmark.circle")
+                Text(verbatim: "\(latencyMs) ms")
+                    .monospacedDigit()
+            }
+            .font(.callout)
+            .foregroundStyle(AppTheme.Status.positive)
+            .lineLimit(1)
         }
     }
 }
