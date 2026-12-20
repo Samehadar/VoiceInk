@@ -8,6 +8,9 @@ locally from it; the built-in updater is not used.
 - Delay the system mute by 250 ms so the start sound is not clipped.
 - Show and copy buttons for the API key of a custom model.
 - Response time in ms after a successful connection test.
+- The updater is never started in a build made from source (meant for upstream, issue #829).
+- A custom enhancement endpoint that rejects temperature 0.3 gets the request again with the
+  default temperature (meant for upstream, issue #927).
 - This folder: build script and notes.
 
 `git log --oneline origin/main..local/patches` lists them.
@@ -24,13 +27,16 @@ locally from it; the built-in updater is not used.
 5. Replace `/Applications/VoiceInk.app` with the new build.
 6. `tccutil reset All com.prakashjoshipax.VoiceInk`, then grant the permissions again:
    an ad-hoc signature changes with every build, so the old grants no longer match.
+   For the same reason the keychain asks for the login password once per stored API key.
+   Click "Always Allow" each time. "Allow", which is also what Return does, lasts for one
+   request, and the question comes back on every dictation.
 7. Tag what is installed and publish the branch:
    - `git tag -a installed/<date> -m "<version>, upstream <commit>"`
    - `git push --force-with-lease fork local/patches`
    - `git push fork installed/<date>`
 
-Do not use "Install Update" in the app: the official build replaces this one and the local
-commits are gone. Automatic update checks are switched off for the same reason.
+The official build must not replace this one: the local commits would be gone. The updater is
+switched off in the build itself, so "Check for Updates" is disabled in the app.
 
 ## Requirements
 
