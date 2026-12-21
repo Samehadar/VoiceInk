@@ -11,6 +11,9 @@ locally from it; the built-in updater is not used.
 - The updater is never started in a build made from source (meant for upstream, issue #829).
 - A custom enhancement endpoint that rejects temperature 0.3 gets the request again with the
   default temperature (meant for upstream, issue #927).
+- The notification panel is sized by AppKit only. With SwiftUI at its root the app could abort
+  while showing a notification, as it did on the first "Press Esc again to cancel" hint
+  (meant for upstream, pull request #1159).
 - This folder: build script and notes.
 
 `git log --oneline origin/main..local/patches` lists them.
