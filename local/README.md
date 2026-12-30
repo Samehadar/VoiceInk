@@ -14,6 +14,12 @@ locally from it; the built-in updater is not used.
 - The notification panel is sized by AppKit only. With SwiftUI at its root the app could abort
   while showing a notification, as it did on the first "Press Esc again to cancel" hint
   (meant for upstream, pull request #1159).
+- A transcription server that answers with an error and no text gets a readable message,
+  with the share of the upload that had gone out when the answer came before its end
+  (meant for upstream, pull request #1183).
+- A custom transcription model can send recordings as AAC instead of WAV: "Compress Audio"
+  in its editor, off by default. Long recordings get about 7 times smaller. The AAC encoder
+  no longer fails at the end of its input (meant for upstream, pull request #1184).
 - This folder: build script and notes.
 
 `git log --oneline origin/main..local/patches` lists them.
