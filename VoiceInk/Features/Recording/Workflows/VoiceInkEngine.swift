@@ -697,7 +697,7 @@ class VoiceInkEngine: NSObject, ObservableObject {
         }
 
         guard activePipelineTranscriptionID == transcriptionID else { return }
-        await cleanupResources()
+        await cleanupResources(after: transcriptionID)
         guard activePipelineTranscriptionID == transcriptionID else { return }
 
         activePipelineTranscriptionID = nil
@@ -772,6 +772,7 @@ class VoiceInkEngine: NSObject, ObservableObject {
             let activePipelineTranscriptionID
         {
             canceledPipelineTranscriptionIDs.insert(activePipelineTranscriptionID)
+            pipeline.cancelEnhancement()
         }
 
         cancelCurrentSession()
@@ -934,12 +935,16 @@ class VoiceInkEngine: NSObject, ObservableObject {
         await VoiceInkRefineService.unloadPreparedModelIfNeeded()
     }
 
-    func cleanupResources() async {
+    /// - Parameter transcriptionID: The finished recording. Models stay loaded if another one starts in the meantime,
+    ///   because the steps below can wait for a file import that uses the same models.
+    func cleanupResources(after transcriptionID: UUID? = nil) async {
         logger.notice("cleanupResources: releasing model resources")
         activeRecordingStartID = nil
         activeRecordingUseCase = .newSession
         await finishRecorderSession()
+        if let transcriptionID, activePipelineTranscriptionID != transcriptionID { return }
         await whisperModelManager.cleanupResources()
+        if let transcriptionID, activePipelineTranscriptionID != transcriptionID { return }
         await serviceRegistry.cleanup()
         logger.notice("cleanupResources: completed")
     }
