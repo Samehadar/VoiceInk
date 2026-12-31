@@ -20,6 +20,19 @@ locally from it; the built-in updater is not used.
 - A custom transcription model can send recordings as AAC instead of WAV: "Compress Audio"
   in its editor, off by default. Long recordings get about 7 times smaller. The AAC encoder
   no longer fails at the end of its input (meant for upstream, pull request #1184).
+- Microphone audio is converted to 16 kHz with a filter and without gaps between blocks
+  (meant for upstream, pull request #1192).
+- Canceling a recording or a file import also stops its AI request (meant for upstream,
+  pull request #1194).
+- A streaming connection that stalls no longer hangs on "Transcribing": the recording goes to
+  batch transcription after 10 seconds, and a cancel works at once (meant for upstream,
+  pull request #1195).
+- Resume Delay is counted once when both muting and pausing are on (meant for upstream,
+  pull request #1191).
+- Enhancement timeouts longer than a minute (meant for upstream, pull request #1193).
+- "mm" after a number is no longer removed as a filler word (meant for upstream,
+  pull request #1189).
+- Quotes and line breaks survive the History CSV export (meant for upstream, pull request #1188).
 - This folder: build script and notes.
 
 `git log --oneline origin/main..local/patches` lists them.
